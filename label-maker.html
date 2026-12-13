@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20面シール制作</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;700&family=Yuji+Syuku&display=swap');
+*{box-sizing:border-box}
+body{margin:0;padding:14px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif;background:#f3f5f7;color:#222}
+h1{font-size:22px;margin:4px 0 12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button,select,input{font:inherit}
+button{border:1px solid #aaa;border-radius:8px;padding:9px 13px;background:white}
+button.primary{background:#1769aa;color:white;border-color:#1769aa}
+.panel{background:white;border:1px solid #ddd;border-radius:10px;padding:12px;margin-bottom:12px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.controls input,.controls select{width:100%;min-height:36px}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#sheet{width:100%;max-width:620px;aspect-ratio:210/297;background:white;padding:2.02%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);column-gap:1.684%;row-gap:.842%;box-shadow:0 2px 10px #0002}
+.label{border:1px dashed #bbb;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
+.label.selected{outline:2px solid #1976d2;outline-offset:-2px}
+.labelText{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);writing-mode:vertical-rl;text-orientation:upright;white-space:pre-wrap;max-width:90%;max-height:90%;overflow:hidden;cursor:move;touch-action:none;line-height:1.25}
+.hint{font-size:12px;color:#666;line-height:1.5}
+#editor{min-width:0}
+textarea{width:100%;min-height:90px;font-size:18px;padding:8px}
+@media(max-width:760px){#workspace{grid-template-columns:1fr}#sheet{max-width:440px;margin:auto}}
+@page{size:A4 portrait;margin:0}
+@media print{
+ body{padding:0;background:white}
+ h1,.toolbar,.panel,#editor .hint{display:none!important}
+ #workspace{display:block}
+ #sheet{width:210mm;height:297mm;max-width:none;aspect-ratio:auto;padding:6mm;box-shadow:none;column-gap:3.333mm;row-gap:2.5mm}
+ .label{border:0}
+ .labelText{font-size:var(--print-size,20pt)!important}
+}
+</style>
+</head>
+<body>
+<h1>20面シール制作</h1>
+<div class="toolbar">
+<button class="primary" onclick="window.print()">PDF保存・印刷</button>
+<button onclick="copyToAll()">選択内容を全シールへ</button>
+<button onclick="clearAll()">全シールを消去</button>
+<button onclick="saveData()">内容を保存</button>
+<button onclick="loadData()">保存内容を読込</button>
+</div>
+<div class="panel">
+<div class="controls">
+<label>文字入力<textarea id="textInput" placeholder="品種名・料理名など"></textarea></label>
+<label>書体<select id="fontSelect"><option value='"Yu Gothic","Hiragino Kaku Gothic ProN",sans-serif'>ゴシック</option><option value='"Yu Mincho","Hiragino Mincho ProN",serif'>明朝</option><option value='"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",sans-serif'>丸ゴシック</option><option value='"Yuji Syuku",serif'>筆書き風</option><option value='"Kaisei Decol",serif'>筆書き風・太め</option></select></label>
+<label>文字サイズ <input id="sizeInput" type="range" min="10" max="44" value="22"><span id="sizeValue">22</span></label>
+<label>文字色 <input id="colorInput" type="color" value="#111111"></label>
+<label>太さ<select id="weightInput"><option value="400">標準</option><option value="700">太字</option></select></label>
+<label>左右位置 <input id="xInput" type="range" min="-40" max="40" value="0"></label>
+<label>上下位置 <input id="yInput" type="range" min="-40" max="40" value="0"></label>
+</div>
+<p class="hint">シールをタップして選択し、文字を入力します。文字は縦書きです。文字を指でドラッグして位置を調整できます。印刷前に普通紙で試し刷りしてください。</p>
+</div>
+<div id="workspace">
+<div id="sheet" aria-label="A4 20面シールプレビュー"></div>
+<div id="editor" class="panel">
+<strong id="selectedTitle">シール 1 を編集中</strong>
+<p class="hint">シールを選んでから文字を入力してください。各シールは個別に編集できます。</p>
+<button onclick="copyNext()">この内容を次のシールへコピー</button>
+<button onclick="clearSelected()">選択シールを消去</button>
+</div>
+</div>
+<script>
+const labels=Array.from({length:20},()=>({text:"",font:'"Yu Gothic","Hiragino Kaku Gothic ProN",sans-serif',size:22,color:"#111111",weight:"400",x:0,y:0}));
+let selected=0;
+const sheet=document.getElementById("sheet");
+const textInput=document.getElementById("textInput"),fontSelect=document.getElementById("fontSelect"),sizeInput=document.getElementById("sizeInput"),colorInput=document.getElementById("colorInput"),weightInput=document.getElementById("weightInput"),xInput=document.getElementById("xInput"),yInput=document.getElementById("yInput");
+function render(){
+ sheet.innerHTML="";
+ labels.forEach((d,i)=>{
+  const cell=document.createElement("div");cell.className="label"+(i===selected?" selected":"");cell.addEventListener("click",()=>selectLabel(i));
+  const t=document.createElement("div");t.className="labelText";t.textContent=d.text;t.style.fontFamily=d.font;t.style.fontSize=d.size+"px";t.style.color=d.color;t.style.fontWeight=d.weight;t.style.left=(50+d.x)+"%";t.style.top=(50+d.y)+"%";
+  t.addEventListener("pointerdown",e=>{e.stopPropagation();selectLabel(i);t.setPointerCapture(e.pointerId);let sx=e.clientX,sy=e.clientY,ox=d.x,oy=d.y;function move(ev){const r=cell.getBoundingClientRect();d.x=Math.max(-40,Math.min(40,ox+(ev.clientX-sx)/r.width*100));d.y=Math.max(-40,Math.min(40,oy+(ev.clientY-sy)/r.height*100));t.style.left=(50+d.x)+"%";t.style.top=(50+d.y)+"%";syncControls()}function end(){t.removeEventListener("pointermove",move);t.removeEventListener("pointerup",end)}t.addEventListener("pointermove",move);t.addEventListener("pointerup",end)});
+  cell.appendChild(t);sheet.appendChild(cell);
+ });
+ document.getElementById("selectedTitle").textContent="シール "+(selected+1)+" を編集中";
+}
+function selectLabel(i){selected=i;const d=labels[i];textInput.value=d.text;fontSelect.value=d.font;sizeInput.value=d.size;colorInput.value=d.color;weightInput.value=d.weight;xInput.value=d.x;yInput.value=d.y;document.getElementById("sizeValue").textContent=d.size;render()}
+function syncControls(){const d=labels[selected];d.text=textInput.value;d.font=fontSelect.value;d.size=+sizeInput.value;d.color=colorInput.value;d.weight=weightInput.value;d.x=+xInput.value;d.y=+yInput.value;document.getElementById("sizeValue").textContent=d.size;render()}
+[textInput,fontSelect,sizeInput,colorInput,weightInput,xInput,yInput].forEach(el=>el.addEventListener("input",syncControls));
+function copyNext(){labels[(selected+1)%20]={...labels[selected]};selectLabel((selected+1)%20)}
+function copyToAll(){for(let i=0;i<20;i++)labels[i]={...labels[selected]};render()}
+function clearSelected(){labels[selected]={text:"",font:labels[selected].font,size:22,color:"#111111",weight:"400",x:0,y:0};selectLabel(selected)}
+function clearAll(){if(confirm("20枚すべての文字を消去しますか？")){labels.forEach((d,i)=>labels[i]={...d,text:""});selectLabel(0)}}
+function saveData(){localStorage.setItem("labelMaker20Data",JSON.stringify(labels));alert("この端末に保存しました")}
+function loadData(){const s=localStorage.getItem("labelMaker20Data");if(!s){alert("保存データがありません");return}try{const a=JSON.parse(s);if(Array.isArray(a)&&a.length===20){a.forEach((v,i)=>labels[i]=v);selectLabel(0);alert("読み込みました")}}catch(e){alert("保存データを読み込めません")}}
+selectLabel(0);
+</script>
+</body>
+</html>
