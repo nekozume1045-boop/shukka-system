@@ -63,8 +63,8 @@ textarea{width:100%;min-height:90px;font-size:18px;padding:8px}
  #sheet{width:210mm;height:287mm;max-width:none;aspect-ratio:auto;padding:6mm;box-shadow:none;column-gap:3.333mm;row-gap:2.5mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
  .label{border:0}
   .labelText{
-  left:var(--print-left);
-  top:var(--print-top);
+  left:var(--print-left); !important
+  top:var(--print-top); !important
   font-size:var(--print-size,20pt)!important;
  }
 </style>
@@ -110,14 +110,14 @@ function render(){
   const cell=document.createElement("div");cell.className="label"+(i===selected?" selected":"");cell.addEventListener("click",()=>selectLabel(i));
   const t=document.createElement("div");t.className="labelText";t.textContent=d.text;t.style.fontFamily=d.font;t.style.fontSize=d.size+"px";t.style.color=d.color;t.style.fontWeight=d.weight;t.style.setProperty("--screen-left",(50+d.x)+"%");
 t.style.setProperty("--screen-top",(50+d.y)+"%");
-t.style.setProperty("--print-left",(50+d.x)+"%");
-t.style.setProperty("--print-top",(50+d.y)+"%");
+t.style.setProperty("--print-left",(50-d.y)+"%");
+t.style.setProperty("--print-top",(50+d.x)+"%");
 t.style.left="var(--screen-left)";
 t.style.top="var(--screen-top)";
   t.addEventListener("pointerdown",e=>{e.stopPropagation();selectLabel(i);t.setPointerCapture(e.pointerId);let sx=e.clientX,sy=e.clientY,ox=d.x,oy=d.y;function move(ev){const r=cell.getBoundingClientRect();d.x=Math.max(-40,Math.min(40,ox+(ev.clientX-sx)/r.width*100));d.y=Math.max(-40,Math.min(40,oy+(ev.clientY-sy)/r.height*100));t.style.setProperty("--screen-left",(50+d.x)+"%");
 t.style.setProperty("--screen-top",(50+d.y)+"%");
-t.style.setProperty("--print-left",(50+d.x)+"%");
-t.style.setProperty("--print-top",(50+d.y)+"%");
+t.style.setProperty("--print-left",(50-d.y)+"%");
+t.style.setProperty("--print-top",(50+d.x)+"%");
 t.style.left="var(--screen-left)";
 t.style.top="var(--screen-top)";syncControls()}function end(){t.removeEventListener("pointermove",move);t.removeEventListener("pointerup",end)}t.addEventListener("pointermove",move);t.addEventListener("pointerup",end)});
   cell.appendChild(t);sheet.appendChild(cell);
