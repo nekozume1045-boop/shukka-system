@@ -38,7 +38,13 @@ button.primary{background:#1769aa;color:white;border-color:#1769aa}
     width:117%;
     height:85%;
     transform:translate(-50%,-50%) rotate(90deg);
-    writing-mode:vertical-rl;
+    /* 制作画面だけ文字の90度回転を解除 */
+@media screen{
+ .labelText{
+  transform:translate(-50%,-50%);
+ }
+}
+ writing-mode:vertical-rl;
     text-orientation:upright;
     white-space:pre-wrap;
     overflow:hidden;
