@@ -67,6 +67,7 @@ textarea{width:100%;min-height:90px;font-size:18px;padding:8px}
   top:var(--print-top)!important;
   width:85%!important;
   height:117%!important;
+  font-size:var(--print-font-size)!important;
 }
 </style>
 </head>
@@ -107,6 +108,7 @@ const sheet=document.getElementById("sheet");
 const textInput=document.getElementById("textInput"),fontSelect=document.getElementById("fontSelect"),sizeInput=document.getElementById("sizeInput"),colorInput=document.getElementById("colorInput"),weightInput=document.getElementById("weightInput"),xInput=document.getElementById("xInput"),yInput=document.getElementById("yInput");
 function render(){
  sheet.innerHTML="";
+const printScale=297*96/(sheet.getBoundingClientRect().width*25.4);
  labels.forEach((d,i)=>{
   const cell=document.createElement("div");cell.className="label"+(i===selected?" selected":"");cell.addEventListener("click",()=>selectLabel(i));
   const t=document.createElement("div");t.className="labelText";t.textContent=d.text;t.style.fontFamily=d.font;t.style.fontSize=d.size+"px";t.style.color=d.color;t.style.fontWeight=d.weight;t.style.setProperty("--screen-left",(50+d.x)+"%");
