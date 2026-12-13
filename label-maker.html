@@ -111,7 +111,7 @@ function render(){
 const printScale=297*96/(sheet.getBoundingClientRect().width*25.4);
  labels.forEach((d,i)=>{
   const cell=document.createElement("div");cell.className="label"+(i===selected?" selected":"");cell.addEventListener("click",()=>selectLabel(i));
-  const t=document.createElement("div");t.className="labelText";t.textContent=d.text;t.style.fontFamily=d.font;t.style.fontSize=d.size+"px";t.style.setProperty("--print-font-size",(d.size*printScale*0.85)+"px");t.style.color=d.color;t.style.fontWeight=d.weight;t.style.setProperty("--screen-left",(50+d.x)+"%");
+  const t=document.createElement("div");t.className="labelText";t.textContent=d.text;t.style.fontFamily=d.font;t.style.fontSize=d.size+"px";t.style.setProperty("--print-font-size",(d.size*printScale*0.86)+"px");t.style.color=d.color;t.style.fontWeight=d.weight;t.style.setProperty("--screen-left",(50+d.x)+"%");
 t.style.setProperty("--screen-top",(50+d.y)+"%");
 t.style.setProperty("--print-left",(50-d.y)+"%");
 t.style.setProperty("--print-top",(50+d.x)+"%");
