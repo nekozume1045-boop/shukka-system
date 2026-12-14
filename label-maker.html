@@ -131,6 +131,112 @@ t.style.top="var(--screen-top)";syncControls()}function end(){t.removeEventListe
  });
  document.getElementById("selectedTitle").textContent="シール "+(selected+1)+" を編集中";
 }
+ async function createPDF(){
+
+ if(!window.html2canvas || !window.jspdf){
+  alert("PDF作成ライブラリを読み込めません。インターネット接続を確認してください。");
+  return;
+ }
+
+ await document.fonts.ready;
+
+ const exportSheet=document.createElement("div");
+
+ Object.assign(exportSheet.style,{
+  position:"fixed",
+  left:"0",
+  top:"0",
+  width:"210mm",
+  height:"297mm",
+  padding:"11mm",
+  boxSizing:"border-box",
+  display:"grid",
+  gridTemplateColumns:"repeat(4,1fr)",
+  gridTemplateRows:"repeat(5,1fr)",
+  gap:"0",
+  background:"#ffffff",
+  zIndex:"-1",
+  pointerEvents:"none"
+ });
+
+ const printScale=297*96/(sheet.getBoundingClientRect().width*25.4);
+
+ labels.forEach(d=>{
+
+  const cell=document.createElement("div");
+
+  Object.assign(cell.style,{
+   position:"relative",
+   overflow:"hidden",
+   background:"#ffffff"
+  });
+
+  const t=document.createElement("div");
+
+  t.textContent=d.text;
+
+  Object.assign(t.style,{
+   position:"absolute",
+   left:(50-d.y)+"%",
+   top:(75+d.x)+"%",
+   width:"75%",
+   height:"65%",
+   transform:"translate(-50%,-50%) rotate(90deg)",
+   writingMode:"vertical-rl",
+   textOrientation:"upright",
+   whiteSpace:"pre-wrap",
+   overflow:"hidden",
+   fontFamily:d.font,
+   fontSize:(d.size*printScale*0.86)+"px",
+   color:d.color,
+   fontWeight:d.weight
+  });
+
+  cell.appendChild(t);
+  exportSheet.appendChild(cell);
+
+ });
+
+ document.body.appendChild(exportSheet);
+
+ try{
+
+  const canvas=await html2canvas(exportSheet,{
+   scale:3,
+   backgroundColor:"#ffffff",
+   useCORS:true
+  });
+
+  const {jsPDF}=window.jspdf;
+
+  const pdf=new jsPDF({
+   orientation:"portrait",
+   unit:"mm",
+   format:"a4"
+  });
+
+  pdf.addImage(
+   canvas.toDataURL("image/png"),
+   "PNG",
+   0,
+   0,
+   210,
+   297
+  );
+
+  pdf.save("20面シール.pdf");
+
+ }catch(e){
+
+  alert("PDFの作成に失敗しました。もう一度お試しください。");
+
+ }finally{
+
+  document.body.removeChild(exportSheet);
+
+ }
+
+}
 function selectLabel(i){selected=i;const d=labels[i];textInput.value=d.text;fontSelect.value=d.font;sizeInput.value=d.size;colorInput.value=d.color;weightInput.value=d.weight;xInput.value=d.x;yInput.value=d.y;document.getElementById("sizeValue").textContent=d.size;render()}
 function syncControls(){const d=labels[selected];d.text=textInput.value;d.font=fontSelect.value;d.size=+sizeInput.value;d.color=colorInput.value;d.weight=weightInput.value;d.x=+xInput.value;d.y=+yInput.value;document.getElementById("sizeValue").textContent=d.size;render()}
 [textInput,fontSelect,sizeInput,colorInput,weightInput,xInput,yInput].forEach(el=>el.addEventListener("input",syncControls));
