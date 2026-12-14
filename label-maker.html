@@ -134,7 +134,7 @@ t.style.top="var(--screen-top)";syncControls()}function end(){t.removeEventListe
  async function createPDF(){
 
  if(!window.html2canvas || !window.jspdf){
-  alert("PDF作成ライブラリを読み込めません。インターネット接続を確認してください。");
+  alert("PDF作成ライブラリを読み込めません。");
   return;
  }
 
@@ -173,8 +173,6 @@ t.style.top="var(--screen-top)";syncControls()}function end(){t.removeEventListe
 
   const t=document.createElement("div");
 
-  t.textContent=d.text;
-
   Object.assign(t.style,{
    position:"absolute",
    left:(50-d.y)+"%",
@@ -182,14 +180,66 @@ t.style.top="var(--screen-top)";syncControls()}function end(){t.removeEventListe
    width:"75%",
    height:"65%",
    transform:"translate(-50%,-50%) rotate(90deg)",
-   writingMode:"vertical-rl",
-   textOrientation:"upright",
-   whiteSpace:"pre-wrap",
+   display:"flex",
+   flexDirection:"row-reverse",
+   alignItems:"flex-start",
    overflow:"hidden",
    fontFamily:d.font,
    fontSize:(d.size*printScale*0.86)+"px",
    color:d.color,
    fontWeight:d.weight
+  });
+
+  const fontSize=d.size*printScale*0.86;
+
+  const maxRows=Math.max(
+   1,
+   Math.floor((cell.clientHeight*0.65)/fontSize)
+  );
+
+  let column=null;
+  let count=0;
+
+  function newColumn(){
+   column=document.createElement("div");
+   Object.assign(column.style,{
+    display:"flex",
+    flexDirection:"column",
+    flexShrink:"0",
+    lineHeight:"1"
+   });
+   t.appendChild(column);
+   count=0;
+  }
+
+  newColumn();
+
+  Array.from(d.text).forEach(ch=>{
+
+   if(ch==="\n"){
+    newColumn();
+    return;
+   }
+
+   if(count>=maxRows){
+    newColumn();
+   }
+
+   const span=document.createElement("span");
+   span.textContent=ch;
+
+   Object.assign(span.style,{
+    display:"block",
+    width:"1em",
+    height:"1em",
+    lineHeight:"1",
+    textAlign:"center",
+    flexShrink:"0"
+   });
+
+   column.appendChild(span);
+   count++;
+
   });
 
   cell.appendChild(t);
@@ -228,7 +278,7 @@ t.style.top="var(--screen-top)";syncControls()}function end(){t.removeEventListe
 
  }catch(e){
 
-  alert("PDFの作成に失敗しました。もう一度お試しください。");
+  alert("PDFの作成に失敗しました。");
 
  }finally{
 
